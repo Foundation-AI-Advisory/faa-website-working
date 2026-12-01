@@ -83,6 +83,38 @@ input:focus,textarea:focus,button:focus{outline:2px solid var(--cyan);outline-of
 footer{background:var(--navy);color:#F4F6F9;margin-top:40px;padding:26px 20px;font-size:13px;text-align:center}
 footer .fbrand{font-family:"Source Serif 4",Georgia,serif;color:#FFFFFF;font-size:16px;margin:0 0 4px}
 @media(max-width:560px){.card{padding:20px 16px}.spectrum{flex-wrap:wrap}.spectrum .seg{min-width:44%}.ctarow{flex-direction:column}.ctarow button{width:100%}.barlabel{width:116px;font-size:10.5px}.bartag{width:50px}.legend .lname{width:84px}}
+#scr-result .assessment-results{max-width:1056px;display:grid;gap:16px}
+.assessment-results .result-hero{display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(24px,5vw,64px);align-items:center;background:#075b60;color:#fff;border-radius:18px;padding:clamp(24px,5vw,48px)}
+.assessment-results .result-kicker{font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin:0 0 6px;color:#075b60}
+.assessment-results .result-hero .result-kicker,.assessment-results .result-path dt{color:#c5e8e0}
+.assessment-results #r-tier{color:#fff;font-size:clamp(3rem,8vw,5.5rem);line-height:1;margin:0 0 15px;letter-spacing:-.045em}
+.assessment-results .result-intro{max-width:39ch;margin:0;color:#f0fbf8}
+.assessment-results .result-path{margin:0;display:grid;gap:19px}
+.assessment-results .result-path>div{position:relative;padding-left:25px}
+.assessment-results .result-path>div:before{content:"";position:absolute;left:0;top:5px;width:10px;height:10px;border:2px solid #bce6dc;border-radius:50%}
+.assessment-results .result-path>div:first-child:before{background:#bce6dc}
+.assessment-results .result-path>div:first-child:after{content:"";position:absolute;left:6px;top:23px;height:calc(100% - 10px);border-left:1px dashed #bce6dc}
+.assessment-results .result-path dt{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em}
+.assessment-results .result-path dd{margin:4px 0 0;font-weight:600}
+.assessment-results .result-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}
+.assessment-results .result-panel{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,28px)}
+.assessment-results .result-panel h2{font-size:clamp(1.45rem,3vw,2rem);line-height:1.13;margin:0 0 9px}
+.assessment-results .result-note{color:#455c66;font-size:.85rem}
+.assessment-results .result-controls{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}
+.assessment-results .result-controls button{border:1px solid #075b60;border-radius:8px;background:#fff;color:#075b60;min-height:42px;padding:6px 10px;font:inherit;font-size:.85rem}
+.assessment-results .result-controls button[aria-pressed=true]{background:#075b60;color:#fff}
+.assessment-results .result-bars{display:grid;gap:11px}
+.assessment-results .result-bar{display:grid;grid-template-columns:minmax(105px,1fr) minmax(44px,.8fr) 2.6em;align-items:center;gap:9px;font-size:.86rem}
+.assessment-results .result-track{height:9px;border-radius:10px;background:#e4eeec;overflow:hidden}
+.assessment-results .result-fill{height:100%;border-radius:10px;background:#075b60;width:0;transition:width 360ms ease-out}
+.assessment-results .result-value{text-align:right;font-variant-numeric:tabular-nums}
+.assessment-results #r-actions{padding-left:1.45em;margin:12px 0;display:grid;gap:5px}
+.assessment-results #r-profile-detail,.assessment-results .result-footnote{margin:0}
+.assessment-results .result-feedback summary{font-weight:700;color:#075b60;cursor:pointer}
+.assessment-results .result-feedback label{display:block;margin-top:12px}
+.assessment-results .result-feedback textarea{margin-top:8px}
+@media(max-width:675px){.assessment-results .result-hero,.assessment-results .result-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.assessment-results .result-fill{transition:none}}
 </style>
 <link rel="stylesheet" href="/assessment-editorial.css?v=20261026-authority"><link rel="stylesheet" href="/approved-homepage.css?v=20261026-authority"><link rel="stylesheet" href="/sitewide.css?v=20261026-authority"><meta name="faa-design-version" content="executive-20261026-sitewide">
 <link rel="stylesheet" href="/executive-brand.css?v=20261026-authority">
@@ -162,30 +194,51 @@ footer .fbrand{font-family:"Source Serif 4",Georgia,serif;color:#FFFFFF;font-siz
 <div class="notice error" role="alert" id="email-err" style="display:none">That doesn’t look like a valid email address.</div>
 <div class="assessment-step-actions"><button type="button" id="btn-review" class="ghost">← Review answers</button><button type="button" id="btn-skip">See results without sharing</button><button type="button" id="btn-reveal">Share and see results</button></div>
 </div></div></section>
-<section class="screen" id="scr-result"><div class="wrap">
-<div class="card">
-<p class="youare" style="text-align:center">Your AI-adoption profile</p>
-<p class="tiername" id="r-tier" style="text-align:center"></p>
-<div class="spectrum" id="r-spectrum" hidden></div>
-
-<p id="r-desc" style="font-size:15.5px;margin-top:16px"></p>
-
-<div class="goalreflect" id="r-goal" style="display:none"></div>
-<h2 style="font-size:18px;margin-top:22px">A practical next step</h2>
-<p id="r-next" style="font-size:14.5px"></p>
-<div class="ctarow"><button id="r-cta"></button>
-<button class="ghost" id="r-cta2">Email the team</button></div>
-<details class="assessment-result-detail"><summary>Explore the four profiles</summary><div class="legend" id="r-legend"></div></details><details class="assessment-result-detail assessment-answer-detail"><summary>Your answers at a glance</summary><div id="r-bars"></div>
-<p class="chartnote">Each bar reflects one of your answers on a 0–3 scale. It is a snapshot of what you told us, not a diagnostic measurement.</p></details><p class="disclaimer">This is a directional snapshot based on how you answered today, not a test score.</p>
-<div class="notice error" id="save-fail-note" style="display:none">We couldn’t save your submission just now. Your result above is complete and unaffected.</div>
+<section class="screen" id="scr-result"><div class="wrap assessment-results">
+<header class="result-hero">
+  <div>
+    <p class="result-kicker">Your AI adoption profile</p>
+    <h1 id="r-tier" tabindex="-1"></h1>
+    <p id="r-desc" class="result-intro"></p>
+  </div>
+  <dl class="result-path">
+    <div><dt>Where you are</dt><dd id="r-current"></dd></div>
+    <div><dt>Your selected goal</dt><dd id="r-goal"></dd></div>
+  </dl>
+</header>
+<div class="result-grid">
+  <section class="result-panel" aria-labelledby="result-answers-title">
+    <h2 id="result-answers-title">Your answers at a glance</h2>
+    <p class="result-note">Each bar shows your answer on a 0–3 scale.</p>
+    <div class="result-controls" role="group" aria-label="Answer topics">
+      <button type="button" data-answer-group="use" aria-pressed="true">AI use</button>
+      <button type="button" data-answer-group="workflow" aria-pressed="false">Workflow</button>
+      <button type="button" data-answer-group="practice" aria-pressed="false">Work habits</button>
+    </div>
+    <div id="r-bars" class="result-bars" aria-live="polite"></div>
+  </section>
+  <section class="result-panel" aria-labelledby="r-next-title">
+    <p class="result-kicker">Your next step</p>
+    <h2 id="r-next-title"></h2>
+    <p id="r-next"></p>
+    <ol id="r-actions"></ol>
+    <div class="ctarow"><button id="r-cta" type="button"></button><button class="ghost" id="r-cta2" type="button">Email the team</button></div>
+  </section>
 </div>
-<div class="card" id="painpoint-card">
-<h2 style="font-size:18px">What should AI take off your plate?</h2>
-<p style="color:var(--slate);font-size:13.5px">What’s the most tedious or frustrating part of your work that you wish a tool could handle? A sentence or two is plenty. <em>(Optional)</em></p>
-<textarea id="pain-text" maxlength="2000" placeholder="e.g., Re-keying the same client data into three different systems every week…"></textarea>
-<div style="margin-top:10px"><button class="ghost" id="btn-pain">Send it to us</button>
-<span id="pain-thanks" style="display:none;color:var(--blue);font-size:14px;margin-left:10px">Thank you. Received.</span></div>
-</div>
+<section class="result-panel result-profiles" aria-labelledby="result-profiles-title">
+  <h2 id="result-profiles-title">Compare the four profiles</h2>
+  <div class="result-controls" id="r-profile-options" role="group" aria-label="AI adoption profiles"></div>
+  <p class="result-note" id="r-profile-detail" aria-live="polite"></p>
+</section>
+<div class="notice error" id="save-fail-note" role="status" style="display:none">We couldn’t save your submission just now. You can still view your result.</div>
+<details class="result-panel result-feedback" id="painpoint-card">
+  <summary>What should AI take off your plate? <span class="result-note">(optional)</span></summary>
+  <label for="pain-text">Which repetitive task would you like to spend less time on?</label>
+  <textarea id="pain-text" maxlength="2000" placeholder="For example, entering the same client details in three systems each week."></textarea>
+  <div class="ctarow"><button class="ghost" id="btn-pain" type="button">Send it to us</button>
+  <span id="pain-thanks" role="status" style="display:none">Thank you. Received.</span></div>
+</details>
+<p class="result-note result-footnote">Your profile is a snapshot of how you answered today.</p>
 </div></section>
 </main><footer class="hf-footer"><div class="hf-container"><div class="hf-footer-top"><a href="/" aria-label="Foundation AI Advisory home"><span class="ep-footer-wordmark">Foundation AI Advisory</span></a><p>Business First. AI Applied.</p></div><nav aria-label="Footer"><a href="/assessment/">AI Self-Assessment</a><a href="/business-systems-assessment/">Business Systems Assessment</a><a href="/client-workspace/">Client Workspace</a><a href="/contact/">Contact</a><a href="/privacy-policy/">Privacy</a><a href="/terms/">Terms</a><a href="https://www.linkedin.com/company/foundation-ai-advisory" rel="noopener noreferrer" target="_blank">LinkedIn</a></nav><small>© 2026 Foundation AI Advisory. All rights reserved.</small></div></footer><script src="faa-assessment-scoring.js"></script>
 <script>
@@ -212,7 +265,6 @@ Operator:{desc:"AI is genuinely working for you: regular use, multiple use cases
 Integrator:{desc:"You’re systematically embedding AI into how work gets done: repeatable workflows, configured tools, and ways of working built around it. You’re creating leverage, not just using it.",next:"Inventory what you’ve built and who or what depends on it. Systematized AI use is an asset, and it deserves the same care as any system: documentation, review, and a plan to scale it responsibly.",cta:"Scale AI responsibly",url:"https://foundationaiadvisory.com/agentic-ai/"}};
 var TIER_DEFS={Observer:"AI is not yet part of regular work.",Explorer:"Experimenting with occasional or narrow uses.",Operator:"Using AI regularly, effectively, and repeatably.",Integrator:"Systematically embedding AI into workflows, tools, and ways of working."};
 var DIM_LABELS={"Frequency":"How often you use AI","Breadth":"Range of uses","Integration":"Built into your work","Iteration":"Working through problems","Context":"What you give the AI","Tooling":"Tools & features","Building for others":"Building for others","Tool selection":"Choosing the right tool","Output handling":"Checking the output","Systematization":"Reusing what works","Capability expansion":"Taking on new things"};
-var GOAL_REFLECT={A:"getting better results on individual tasks",B:"creating repeatable workflows for your own work",C:"building tools or automations other people can use",D:"redesigning how a team or business operates",E:null};
 var state={answers:new Array(11).fill(null),q12:null,qp:null,q13:null,contact:{},idem:crypto.randomUUID(),source:new URLSearchParams(location.search).get("utm_source")||"direct",saved:false};
 var qlist=document.getElementById("qlist");
 var html="";
@@ -247,7 +299,7 @@ document.getElementById('btn-continue').onclick=function(){
 };
 displayQuestion(0,false);
 function validEmail(s){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);}
-function reveal(contact){state.contact=contact;renderResult();show("scr-result");submitLead();}
+function reveal(contact){state.contact=contact;renderResult();show("scr-result");document.getElementById("r-tier").focus();submitLead();}
 document.getElementById("btn-skip").onclick=function(){reveal({});};
 document.getElementById("btn-reveal").onclick=function(){
   var input=document.getElementById("email"), email=input.value.trim();
@@ -257,17 +309,93 @@ document.getElementById("btn-reveal").onclick=function(){
   reveal({name:document.getElementById("contact-name").value.trim(), phone:document.getElementById("contact-phone").value.trim(), email:email});
 };
 document.getElementById("r-cta2").onclick=function(){var t=state.result?state.result.tier_public:"";location.href="mailto:blueprint@foundationaiadvisory.com?subject="+encodeURIComponent("AI Assessment follow-up"+(t?" - "+t+" profile":""));};
-function renderResult(){var r=FAAScoring.scoreSubmission(state.answers,state.q12,state.q13);state.result=r;document.getElementById("r-tier").textContent=r.tier_public;var idx=FAAScoring.TIERS.indexOf(r.tier_public);document.getElementById("r-spectrum").innerHTML=FAAScoring.TIERS.map(function(t,i){return '<div class="seg'+(i===idx?' hit t'+i:'')+'"><span class="nm">'+t+'</span></div>';}).join("");
-document.getElementById("r-legend").innerHTML=FAAScoring.TIERS.map(function(tn){return '<div class="lrow'+(tn===r.tier_public?' cur':'')+'"><span class="lname">'+tn+(tn===r.tier_public?' ◂':'')+'</span><span class="ldef">'+TIER_DEFS[tn]+'</span></div>';}).join("");
-var c=TIER_COPY[r.tier_public];document.getElementById("r-desc").textContent=c.desc;document.getElementById("r-next").textContent=c.next;var cta=document.getElementById("r-cta");cta.textContent=c.cta+" →";cta.onclick=function(){window.open(c.url,"_blank");};
-var scored=QUESTIONS.map(function(q,i){return{dim:q.dim,v:state.answers[i]};});
-document.getElementById("r-bars").innerHTML=scored.map(function(s){
-var cls=s.v===3?" hi":(s.v===2?" mid":" lo");
-var tag=s.v===3?'<span class="bartag hi">Strength</span>':(s.v<=1?'<span class="bartag lo">Focus</span>':'<span class="bartag"></span>');
-var cells="";for(var cc=0;cc<3;cc++){cells+='<div class="barcell'+(cc<s.v?' f'+cls:'')+'"></div>';}
-return '<div class="barrow"><span class="barlabel">'+(DIM_LABELS[s.dim]||s.dim)+'</span><div class="bartrack">'+cells+'</div>'+tag+'</div>';
-}).join("");
-var g=GOAL_REFLECT[state.q13];var gr=document.getElementById("r-goal");if(g){gr.style.display="block";gr.innerHTML="You’re currently an <b>"+r.tier_public+"</b>, and your next goal is <b>"+g+"</b>. That’s exactly the right kind of gap to work on.";}else gr.style.display="none";}
+var RESULT_ACTIONS={
+Observer:{title:"Try AI on one small task",items:["Choose a low-stakes task you already know well.","Use AI to produce a first draft or summarize a short document.","Review the output yourself and note where it saved time."]},
+Explorer:{title:"Repeat one useful AI task",items:["Pick one task that comes up regularly.","Use the same starting instructions on the next five attempts.","Save the version that gives you the most reliable results."]},
+Operator:{title:"Turn one good approach into a workflow",items:["Pick the AI task that already produces the most useful output.","Save the prompt or template and document when to use it.","Test whether someone else can get a result they can review."]},
+Integrator:{title:"Document one AI workflow",items:["Record where AI fits and who depends on the workflow.","Name the owner and the person who reviews the output.","Track one outcome, such as cycle time or rework."]}};
+var RESULT_GROUPS={use:[0,1,5,7],workflow:[2,6,9,10],practice:[3,4,8]};
+
+function renderAnswerGroup(group){
+  document.querySelectorAll("[data-answer-group]").forEach(function(button){
+    button.setAttribute("aria-pressed",String(button.dataset.answerGroup===group));
+  });
+  var bars=document.getElementById("r-bars");
+  bars.replaceChildren();
+  var fills=[];
+  RESULT_GROUPS[group].forEach(function(index){
+    var question=QUESTIONS[index];
+    var value=state.answers[index];
+    var row=document.createElement("div");
+    row.className="result-bar";
+    var label=document.createElement("span");
+    label.textContent=DIM_LABELS[question.dim]||question.dim;
+    var track=document.createElement("div");
+    track.className="result-track";
+    track.setAttribute("aria-hidden","true");
+    var fill=document.createElement("div");
+    fill.className="result-fill";
+    track.append(fill);
+    var number=document.createElement("span");
+    number.className="result-value";
+    number.textContent=value+" / 3";
+    row.append(label,track,number);
+    bars.append(row);
+    fills.push([fill,value]);
+  });
+  requestAnimationFrame(function(){requestAnimationFrame(function(){
+    fills.forEach(function(pair){pair[0].style.width=(pair[1]*100/3)+"%";});
+  });});
+}
+
+function renderResult(){
+  var result=FAAScoring.scoreSubmission(state.answers,state.q12,state.q13);
+  state.result=result;
+  var tier=result.tier_public;
+  var copy=TIER_COPY[tier];
+  var action=RESULT_ACTIONS[tier];
+  document.getElementById("r-tier").textContent=tier;
+  document.getElementById("r-desc").textContent=copy.desc;
+  document.getElementById("r-current").textContent=TIER_DEFS[tier];
+  var goal=Q13.opts.find(function(option){return option[0]===state.q13;});
+  document.getElementById("r-goal").textContent=goal&&state.q13!=="E"?goal[1]:"Still deciding";
+  document.getElementById("r-next-title").textContent=action.title;
+  document.getElementById("r-next").textContent=copy.next;
+  var checklist=document.getElementById("r-actions");
+  checklist.replaceChildren();
+  action.items.forEach(function(text){
+    var item=document.createElement("li");
+    item.textContent=text;
+    checklist.append(item);
+  });
+  var cta=document.getElementById("r-cta");
+  cta.textContent=copy.cta+" →";
+  cta.onclick=function(){window.open(copy.url,"_blank","noopener");};
+
+  var profiles=document.getElementById("r-profile-options");
+  var profileDetail=document.getElementById("r-profile-detail");
+  function showProfile(selected){
+    profiles.querySelectorAll("button").forEach(function(button){
+      button.setAttribute("aria-pressed",String(button.dataset.profile===selected));
+    });
+    profileDetail.textContent=TIER_DEFS[selected];
+  }
+  profiles.replaceChildren();
+  FAAScoring.TIERS.forEach(function(profile){
+    var button=document.createElement("button");
+    button.type="button";
+    button.dataset.profile=profile;
+    button.textContent=profile+(profile===tier?" (your profile)":"");
+    button.onclick=function(){showProfile(profile);};
+    profiles.append(button);
+  });
+  showProfile(tier);
+  renderAnswerGroup("use");
+}
+
+document.querySelectorAll("[data-answer-group]").forEach(function(button){
+  button.onclick=function(){renderAnswerGroup(button.dataset.answerGroup);};
+});
 function payload(){return{idempotency_id:state.idem,contact:state.contact,answers:state.answers,q12_governance:state.q12,personal_use:state.qp,next_goal:state.q13,source:state.source};}
 function post(body){return fetch("https://func-faa-assessment-gzfvf8edfbeefcdz.eastus2-01.azurewebsites.net/api/public-assessment",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(res){if(!res.ok){var error=new Error("Submission unavailable");error.status=res.status;throw error;}return res.json();});}
 function submitLead(){
