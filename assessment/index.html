@@ -123,6 +123,16 @@ footer .fbrand{font-family:"Source Serif 4",Georgia,serif;color:#FFFFFF;font-siz
 #scr-gate .contact-actions #btn-review{margin-right:auto}
 #scr-gate .contact-actions #btn-skip{background:var(--paper);color:#075b60;border-color:#075b60}
 @media(max-width:600px){#scr-gate .contact-actions{display:grid;grid-template-columns:1fr}#scr-gate .contact-actions #btn-review{margin-right:0;justify-self:start}#scr-gate .contact-actions #btn-skip,#scr-gate .contact-actions #btn-reveal{width:100%}}
+#scr-result .result-grid{align-items:start}
+#scr-result .result-next-actions{display:flex;flex-flow:row wrap;align-items:center;gap:8px 10px;margin:14px 0 0}
+#scr-result .result-next-actions button{width:auto;min-height:44px;max-width:100%;font-size:.85rem;line-height:1.25;padding:8px 12px}
+#scr-result #r-desc{color:#f0fbf8}
+#scr-result .result-controls button[aria-pressed=false]{background:#fff;color:#075b60;border-color:#075b60}
+#scr-result .result-controls button[aria-pressed=true]{background:#075b60;color:#fff;border-color:#075b60}
+#scr-result .result-profile-detail{max-width:76ch;color:var(--navy);font-size:.94rem;line-height:1.6}
+#scr-result .result-profile-detail h3{color:var(--navy);font-size:1.13rem;margin:0 0 6px}
+#scr-result .result-profile-detail p{margin:0 0 9px}
+#scr-result .result-profile-detail p:last-child{margin-bottom:0}
 </style>
 <link rel="stylesheet" href="/assessment-editorial.css?v=20261026-authority"><link rel="stylesheet" href="/approved-homepage.css?v=20261026-authority"><link rel="stylesheet" href="/sitewide.css?v=20261026-authority"><meta name="faa-design-version" content="executive-20261026-sitewide">
 <link rel="stylesheet" href="/executive-brand.css?v=20261026-authority">
@@ -230,13 +240,13 @@ footer .fbrand{font-family:"Source Serif 4",Georgia,serif;color:#FFFFFF;font-siz
     <h2 id="r-next-title"></h2>
     <p id="r-next"></p>
     <ol id="r-actions"></ol>
-    <div class="ctarow"><button id="r-cta" type="button"></button><button class="ghost" id="r-cta2" type="button">Email the team</button></div>
+    <div class="ctarow result-next-actions"><button id="r-cta" type="button"></button><button class="ghost" id="r-cta2" type="button">Email the team</button></div>
   </section>
 </div>
 <section class="result-panel result-profiles" aria-labelledby="result-profiles-title">
   <h2 id="result-profiles-title">Compare the four profiles</h2>
   <div class="result-controls" id="r-profile-options" role="group" aria-label="AI adoption profiles"></div>
-  <p class="result-note" id="r-profile-detail" aria-live="polite"></p>
+  <div class="result-profile-detail" id="r-profile-detail" role="region" aria-label="Selected profile details" aria-live="polite"></div>
 </section>
 <div class="notice error" id="save-fail-note" role="status" style="display:none">We couldn’t save your submission just now. You can still view your result.</div>
 <details class="result-panel result-feedback" id="painpoint-card">
@@ -336,6 +346,24 @@ document.getElementById("btn-reveal").onclick=function(){
   reveal({name:document.getElementById("contact-name").value.trim(), phone:formatContactPhone(contactPhone.value), email:email});
 };
 document.getElementById("r-cta2").onclick=function(){var t=state.result?state.result.tier_public:"";location.href="mailto:blueprint@foundationaiadvisory.com?subject="+encodeURIComponent("AI Assessment follow-up"+(t?" - "+t+" profile":""));};
+var PROFILE_DETAILS={
+  "Observer": [
+    "AI is still outside your day-to-day work. You might have tried a chatbot once or twice, or you may have decided that your current process already does the job. The most useful starting point is a task you know well enough to judge the output yourself.",
+    "Choose one low-risk task with a clear finish line, such as drafting an outline from notes. Compare the time and quality with your usual approach. An Explorer has already found one or two places where AI is worth using again."
+  ],
+  "Explorer": [
+    "You’ve found a few situations where AI can help, but the results still depend on the task and what you ask for. You might use it for an occasional draft or summary and then start from scratch the next time.",
+    "Pick a recurring task and repeat it with the same starting instructions. Keep the version that delivers a result you can review. An Operator has made that repetition part of regular work and can explain what makes the approach reliable."
+  ],
+  "Operator": [
+    "AI is part of your regular work across several tasks. You know when to use it, what context to provide, and how to review the output. Useful prompts or templates may still live with you, so other people can have trouble reproducing the same result.",
+    "Choose one proven approach and write down when to use it, what it needs, and how to check it. Ask a colleague to try it. An Integrator has taken that step further by building repeatable AI work into a shared process with clear ownership."
+  ],
+  "Integrator": [
+    "You’ve embedded AI into how work gets done. Examples include shared templates, configured tools, and workflows that other people rely on. The people using the workflow know when AI is involved and what a good output looks like.",
+    "Your next opportunity is to make the workflow easier to maintain. Name an owner, document review and exception handling, and track an outcome such as cycle time or rework. The difference from an Operator is that the workflow can keep delivering value beyond the person who built it."
+  ]
+};
 var RESULT_ACTIONS={
 Observer:{title:"Try AI on one small task",items:["Choose a low-stakes task you already know well.","Use AI to produce a first draft or summarize a short document.","Review the output yourself and note where it saved time."]},
 Explorer:{title:"Repeat one useful AI task",items:["Pick one task that comes up regularly.","Use the same starting instructions on the next five attempts.","Save the version that gives you the most reliable results."]},
@@ -405,7 +433,14 @@ function renderResult(){
     profiles.querySelectorAll("button").forEach(function(button){
       button.setAttribute("aria-pressed",String(button.dataset.profile===selected));
     });
-    profileDetail.textContent=TIER_DEFS[selected];
+    var heading=document.createElement("h3");
+    heading.textContent=selected;
+    profileDetail.replaceChildren(heading);
+    PROFILE_DETAILS[selected].forEach(function(text){
+      var paragraph=document.createElement("p");
+      paragraph.textContent=text;
+      profileDetail.append(paragraph);
+    });
   }
   profiles.replaceChildren();
   FAAScoring.TIERS.forEach(function(profile){
