@@ -208,7 +208,10 @@ footer .fbrand{font-family:"Source Serif 4",Georgia,serif;color:#FFFFFF;font-siz
 <div class="contact-fields"><div class="field"><label for="contact-name">Name (optional)</label><input type="text" id="contact-name" autocomplete="name" maxlength="120"></div>
 <div class="field"><label for="contact-phone">Phone (optional)</label><input type="tel" id="contact-phone" autocomplete="tel" maxlength="50"></div>
 <div class="field"><label for="email">Email address (optional)</label>
-<input type="email" id="email" placeholder="you@company.com" autocomplete="email" inputmode="email" maxlength="254"></div></div>
+<input type="email" id="email" placeholder="you@company.com" autocomplete="email" inputmode="email" maxlength="254"></div>
+<div class="field"><label for="contact-business">Business name (optional)</label><input type="text" id="contact-business" autocomplete="organization" maxlength="160"></div>
+<div class="field"><label for="contact-employees">Number of employees (optional)</label><input type="number" id="contact-employees" inputmode="numeric" min="0" step="1" max="2147483647" aria-describedby="employees-err"></div></div>
+<div class="notice error" role="alert" id="employees-err" hidden>Enter the number of employees as a whole number of zero or more.</div>
 <div class="notice error" role="alert" id="email-err" style="display:none">That doesn’t look like a valid email address.</div>
 <div class="assessment-step-actions contact-actions"><button type="button" id="btn-review" class="ghost">← Review answers</button><button type="button" id="btn-skip">See results without sharing</button><button type="button" id="btn-reveal">Share and see results</button></div>
 </div></div></section>
@@ -343,7 +346,18 @@ document.getElementById("btn-reveal").onclick=function(){
   var invalid=email && !validEmail(email);
   document.getElementById("email-err").style.display=invalid?"block":"none";
   if(invalid){input.focus();return;}
-  reveal({name:document.getElementById("contact-name").value.trim(), phone:formatContactPhone(contactPhone.value), email:email});
+  var employeesInput=document.getElementById("contact-employees");
+  var employeesText=employeesInput.value.trim();
+  var invalidEmployees=!employeesInput.validity.valid||(employeesText!==""&&!/^\d+$/.test(employeesText));
+  document.getElementById("employees-err").hidden=!invalidEmployees;
+  if(invalidEmployees){employeesInput.focus();return;}
+  reveal({
+    name:document.getElementById("contact-name").value.trim(),
+    phone:formatContactPhone(contactPhone.value),
+    email:email,
+    businessName:document.getElementById("contact-business").value.trim(),
+    employeeCount:employeesText===""?null:Number(employeesText)
+  });
 };
 document.getElementById("r-cta2").onclick=function(){var t=state.result?state.result.tier_public:"";location.href="mailto:blueprint@foundationaiadvisory.com?subject="+encodeURIComponent("AI Assessment follow-up"+(t?" - "+t+" profile":""));};
 var PROFILE_DETAILS={
