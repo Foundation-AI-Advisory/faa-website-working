@@ -46,7 +46,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .notice{background:var(--soft);border-left:4px solid var(--blue);border-radius:0 8px 8px 0;padding:12px 16px;margin:14px 0;font-size:14px}
 .notice.error{background:#F4F6F9;border-left-color:#64748B}
 .field label{display:block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--slate);margin-bottom:6px}
-input[type=email],textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px 13px;font:inherit;font-size:15px;background:#FFFFFF;color:var(--navy)}
+input[type=email],input[type=tel],input[type=text],textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px 13px;font:inherit;font-size:15px;background:#FFFFFF;color:var(--navy)}
 textarea{min-height:90px;resize:vertical}
 input:focus,textarea:focus,button:focus{outline:2px solid var(--cyan);outline-offset:1px}
 .consent{color:var(--slate);font-size:12.5px;margin:10px 0 16px;line-height:1.5}
@@ -143,7 +143,7 @@ footer .fbrand{font-family:"Source Serif 4",Georgia,serif;color:#FFFFFF;font-siz
 <p class="eyebrow" style="text-align:center">Foundation’s AI Self-Assessment · About 3 minutes</p>
 <h1 style="text-align:center">Find out where you stand with AI</h1>
 <p class="dek" style="text-align:center">Fourteen quick questions about how AI fits into your work today and what you want to do next. In about three minutes, you’ll receive one of four personalized AI-adoption profiles, from taking first steps to fully integrating AI into how you work, along with a practical next step.</p>
-<p class="dek" style="text-align:center;font-size:13.5px">Enter your email at the end to reveal and receive your result.</p>
+<p class="dek" style="text-align:center;font-size:13.5px">You can choose whether to share your contact details after answering.</p>
 <div style="text-align:center;margin-top:6px"><button id="btn-start">Start the assessment →</button></div>
 </div></div></section>
 <section class="screen" id="scr-quiz"><div class="wrap">
@@ -153,12 +153,14 @@ footer .fbrand{font-family:"Source Serif 4",Georgia,serif;color:#FFFFFF;font-siz
 </div></section>
 <section class="screen" id="scr-gate"><div class="wrap"><div class="card">
 <p class="eyebrow" style="text-align:center">Your result is ready</p>
-<h2 style="text-align:center">Where should we send it?</h2>
-<div class="field" style="margin:16px 0 4px"><label for="email">Email address</label>
-<input type="email" id="email" placeholder="you@company.com" autocomplete="email" inputmode="email"></div>
-<p class="consent">We’ll use your email to show and send your result, and may follow up with relevant guidance from Foundation AI Advisory. No spam, and we never share or sell your address.</p>
+<h2 style="text-align:center">Would you like us to follow up?</h2>
+<p class="consent">If you share contact details, Foundation AI Advisory may follow up about your assessment. You can leave every field blank and see your result right away. Your assessment answers are saved either way.</p>
+<div class="field"><label for="contact-name">Name (optional)</label><input type="text" id="contact-name" autocomplete="name" maxlength="120"></div>
+<div class="field"><label for="contact-phone">Phone (optional)</label><input type="tel" id="contact-phone" autocomplete="tel" maxlength="50"></div>
+<div class="field"><label for="email">Email address (optional)</label>
+<input type="email" id="email" placeholder="you@company.com" autocomplete="email" inputmode="email" maxlength="254"></div>
 <div class="notice error" role="alert" id="email-err" style="display:none">That doesn’t look like a valid email address.</div>
-<div class="assessment-step-actions"><button type="button" id="btn-review" class="ghost">← Review answers</button><button id="btn-reveal">Reveal my result →</button></div>
+<div class="assessment-step-actions"><button type="button" id="btn-review" class="ghost">← Review answers</button><button type="button" id="btn-skip">See results without sharing</button><button type="button" id="btn-reveal">Share and see results</button></div>
 </div></div></section>
 <section class="screen" id="scr-result"><div class="wrap">
 <div class="card">
@@ -175,7 +177,6 @@ footer .fbrand{font-family:"Source Serif 4",Georgia,serif;color:#FFFFFF;font-siz
 <button class="ghost" id="r-cta2">Email the team</button></div>
 <details class="assessment-result-detail"><summary>Explore the four profiles</summary><div class="legend" id="r-legend"></div></details><details class="assessment-result-detail assessment-answer-detail"><summary>Your answers at a glance</summary><div id="r-bars"></div>
 <p class="chartnote">Each bar reflects one of your answers on a 0–3 scale. It is a snapshot of what you told us, not a diagnostic measurement.</p></details><p class="disclaimer">This is a directional snapshot based on how you answered today, not a test score.</p>
-<div class="notice" id="email-sent-note" style="display:none"></div>
 <div class="notice error" id="save-fail-note" style="display:none">We couldn’t save your submission just now. Your result above is complete and unaffected.</div>
 </div>
 <div class="card" id="painpoint-card">
@@ -212,7 +213,7 @@ Integrator:{desc:"You’re systematically embedding AI into how work gets done: 
 var TIER_DEFS={Observer:"AI is not yet part of regular work.",Explorer:"Experimenting with occasional or narrow uses.",Operator:"Using AI regularly, effectively, and repeatably.",Integrator:"Systematically embedding AI into workflows, tools, and ways of working."};
 var DIM_LABELS={"Frequency":"How often you use AI","Breadth":"Range of uses","Integration":"Built into your work","Iteration":"Working through problems","Context":"What you give the AI","Tooling":"Tools & features","Building for others":"Building for others","Tool selection":"Choosing the right tool","Output handling":"Checking the output","Systematization":"Reusing what works","Capability expansion":"Taking on new things"};
 var GOAL_REFLECT={A:"getting better results on individual tasks",B:"creating repeatable workflows for your own work",C:"building tools or automations other people can use",D:"redesigning how a team or business operates",E:null};
-var state={answers:new Array(11).fill(null),q12:null,qp:null,q13:null,email:null,idem:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)),source:new URLSearchParams(location.search).get("utm_source")||"direct",saved:false};
+var state={answers:new Array(11).fill(null),q12:null,qp:null,q13:null,contact:{},idem:crypto.randomUUID(),source:new URLSearchParams(location.search).get("utm_source")||"direct",saved:false};
 var qlist=document.getElementById("qlist");
 var html="";
 QUESTIONS.forEach(function(q,i){html+='<fieldset class="card qcard" id="qc'+i+'"><legend class="qtext">'+q.text+'</legend><p class="qnum">Question '+(i+1)+' of 14</p>';q.opts.forEach(function(o,oi){html+='<label class="opt" data-q="'+i+'" data-o="'+oi+'"><input type="radio" name="q'+i+'" value="'+oi+'"><span>'+o+'</span></label>';});html+='</fieldset>';});
@@ -242,11 +243,19 @@ document.getElementById('btn-continue').onclick=function(){
  if(!hasAnswer(currentQuestion)){document.getElementById('unanswered-note').style.display='block';document.getElementById('qc'+currentQuestion).classList.add('unanswered-flag');document.querySelector('#qc'+currentQuestion+' input').focus({preventScroll:true});return;}
  if(currentQuestion<13){displayQuestion(currentQuestion+1,true);return;}
  for(var i=0;i<14;i++){if(!hasAnswer(i)){displayQuestion(i,true);return;}}
- show('scr-gate');document.getElementById('email').focus();
+ show('scr-gate');document.getElementById('contact-name').focus();
 };
 displayQuestion(0,false);
 function validEmail(s){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);}
-document.getElementById("btn-reveal").onclick=function(){var em=document.getElementById("email").value.trim();if(!validEmail(em)){document.getElementById("email-err").style.display="block";return;}document.getElementById("email-err").style.display="none";state.email=em;renderResult();show("scr-result");submitLead();};
+function reveal(contact){state.contact=contact;renderResult();show("scr-result");submitLead();}
+document.getElementById("btn-skip").onclick=function(){reveal({});};
+document.getElementById("btn-reveal").onclick=function(){
+  var input=document.getElementById("email"), email=input.value.trim();
+  var invalid=email && !validEmail(email);
+  document.getElementById("email-err").style.display=invalid?"block":"none";
+  if(invalid){input.focus();return;}
+  reveal({name:document.getElementById("contact-name").value.trim(), phone:document.getElementById("contact-phone").value.trim(), email:email});
+};
 document.getElementById("r-cta2").onclick=function(){var t=state.result?state.result.tier_public:"";location.href="mailto:blueprint@foundationaiadvisory.com?subject="+encodeURIComponent("AI Assessment follow-up"+(t?" - "+t+" profile":""));};
 function renderResult(){var r=FAAScoring.scoreSubmission(state.answers,state.q12,state.q13);state.result=r;document.getElementById("r-tier").textContent=r.tier_public;var idx=FAAScoring.TIERS.indexOf(r.tier_public);document.getElementById("r-spectrum").innerHTML=FAAScoring.TIERS.map(function(t,i){return '<div class="seg'+(i===idx?' hit t'+i:'')+'"><span class="nm">'+t+'</span></div>';}).join("");
 document.getElementById("r-legend").innerHTML=FAAScoring.TIERS.map(function(tn){return '<div class="lrow'+(tn===r.tier_public?' cur':'')+'"><span class="lname">'+tn+(tn===r.tier_public?' ◂':'')+'</span><span class="ldef">'+TIER_DEFS[tn]+'</span></div>';}).join("");
@@ -259,11 +268,16 @@ var cells="";for(var cc=0;cc<3;cc++){cells+='<div class="barcell'+(cc<s.v?' f'+c
 return '<div class="barrow"><span class="barlabel">'+(DIM_LABELS[s.dim]||s.dim)+'</span><div class="bartrack">'+cells+'</div>'+tag+'</div>';
 }).join("");
 var g=GOAL_REFLECT[state.q13];var gr=document.getElementById("r-goal");if(g){gr.style.display="block";gr.innerHTML="You’re currently an <b>"+r.tier_public+"</b>, and your next goal is <b>"+g+"</b>. That’s exactly the right kind of gap to work on.";}else gr.style.display="none";}
-function payload(){return{idempotency_id:state.idem,email:state.email,submitted_at:new Date().toISOString(),answers:state.answers,answer_labels:QUESTIONS.map(function(q,i){return q.dim+": "+q.opts[state.answers[i]];}),q12_governance:state.q12,personal_use:state.qp,blocked_potential:(["C","D"].indexOf(state.qp)!==-1)&&(state.result.tier_public==="Observer"||state.result.tier_public==="Explorer"),next_goal:state.q13,total_score:state.result.total_score,tier_public:state.result.tier_public,flags:state.result.flags,quiz_version:FAAScoring.QUIZ_VERSION,source:state.source};}
-function post(body){return fetch("https://faa-assessment.vercel.app/api/submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(res){if(!res.ok)throw new Error("HTTP "+res.status);return res.json();});}
-function submitLead(){post(payload()).catch(function(){return post(payload());}).then(function(data){state.saved=true;var note=document.getElementById("email-sent-note");if(data&&data.emailSent===false){note.textContent="We couldn’t send the email copy of your result. Everything above is complete, so feel free to print or screenshot it.";note.style.display="block";}else if(data&&data.emailSent===true){note.textContent="A copy of your result is on its way to "+state.email+".";note.style.display="block";}}).catch(function(){document.getElementById("save-fail-note").style.display="block";});}
-document.getElementById("btn-pain").onclick=function(){var t=document.getElementById("pain-text").value.trim();if(!t)return;var btn=this;btn.disabled=true;var body={idempotency_id:state.idem,pain_point_text:t,update:"pain_point"};post(body).catch(function(){return post(body);}).then(function(){document.getElementById("pain-thanks").style.display="inline";}).catch(function(){btn.disabled=false;document.getElementById("pain-thanks").textContent="Couldn’t send just now. Try once more.";document.getElementById("pain-thanks").style.display="inline";});};
+function payload(){return{idempotency_id:state.idem,contact:state.contact,answers:state.answers,q12_governance:state.q12,personal_use:state.qp,next_goal:state.q13,source:state.source};}
+function post(body){return fetch("https://func-faa-assessment-gzfvf8edfbeefcdz.eastus2-01.azurewebsites.net/api/public-assessment",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(res){if(!res.ok){var error=new Error("Submission unavailable");error.status=res.status;throw error;}return res.json();});}
+function submitLead(){
+  var body=payload();
+  state.save=post(body).catch(function(error){if(error.status && error.status<500)throw error;return post(body);}).catch(function(){
+    document.getElementById("save-fail-note").style.display="block";
+    return null;
+  });
+}
+document.getElementById("btn-pain").onclick=function(){var t=document.getElementById("pain-text").value.trim();if(!t)return;var btn=this;btn.disabled=true;var body={idempotency_id:state.idem,pain_point_text:t,update:"pain_point"};state.save.then(function(saved){if(!saved)throw new Error("Submission not saved");return post(body);}).then(function(){document.getElementById("pain-thanks").style.display="inline";}).catch(function(){btn.disabled=false;document.getElementById("pain-thanks").textContent="Couldn’t send just now. Try once more.";document.getElementById("pain-thanks").style.display="inline";});};
 </script>
 <script src="/nav.js?v=20261026-authority" defer></script></body>
 </html>
-
